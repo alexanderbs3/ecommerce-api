@@ -1,0 +1,175 @@
+🔐 Guia Postman - Basic Authentication
+🎯 Como Configurar Basic Auth no Postman
+Método 1: Por Endpoint Individual
+
+Abra qualquer endpoint protegido
+Vá na aba "Authorization"
+Selecione "Basic Auth" no dropdown
+Preencha:
+
+Username: cliente@test.com ou admin@test.com
+Password: 123456 ou admin
+
+
+
+Método 2: Por Collection (Recomendado)
+
+Clique com botão direito na Collection
+"Edit Collection"
+Vá na aba "Authorization"
+Selecione "Basic Auth"
+Preencha as credenciais
+Todos os endpoints da collection herdarão essa configuração!
+
+
+👥 Usuários Padrão Criados Automaticamente
+🙋‍♂️ Cliente:
+
+Email: cliente@test.com
+Senha: 123456
+Permissão: CLIENTE
+
+👨‍💼 Admin:
+
+Email: admin@test.com
+Senha: admin
+Permissão: ADMIN
+
+
+📋 Endpoints e Permissões
+🔓 PÚBLICO (Sem autenticação)
+POST /api/usuarios/registrar
+🔐 PROTEGIDOS (Precisam de Basic Auth)
+EndpointMétodoCLIENTEADMINDescrição/api/usuariosGET✅✅Listar usuários/api/usuarios/{id}GET✅✅Buscar usuário/api/usuarios/perfilGET✅✅Meu perfil/api/auth/infoGET✅✅Info do usuário/api/dashboard/homeGET✅✅Dashboard geral/api/dashboard/clienteGET✅❌Dashboard cliente/api/dashboard/adminGET❌✅Dashboard admin/api/produtosGET✅✅Listar produtos/api/produtos/{id}GET✅✅Buscar produto/api/produtos/gerenciarGET❌✅Gerenciar produtos
+
+🧪 Exemplos Práticos no Postman
+1. Registrar Novo Usuário (PÚBLICO)
+POST http://localhost:8080/api/usuarios/registrar
+Content-Type: application/json
+
+Body:
+{
+    "nome": "Novo Usuario",
+    "email": "novo@email.com",
+    "senha": "minhasenha"
+}
+Sem autenticação necessária!
+
+2. Listar Usuários (CLIENTE ou ADMIN)
+GET http://localhost:8080/api/usuarios
+Authorization → Basic Auth:
+
+Username: cliente@test.com
+Password: 123456
+
+
+3. Dashboard Cliente (Só CLIENTE)
+GET http://localhost:8080/api/dashboard/cliente
+Authorization → Basic Auth:
+
+Username: cliente@test.com
+Password: 123456
+
+
+4. Dashboard Admin (Só ADMIN)
+GET http://localhost:8080/api/dashboard/admin
+Authorization → Basic Auth:
+
+Username: admin@test.com
+Password: admin
+
+
+5. Testar Erro 403 (CLIENTE tentando acessar área ADMIN)
+GET http://localhost:8080/api/dashboard/admin
+Authorization → Basic Auth:
+
+Username: cliente@test.com ← CLIENTE tentando área ADMIN
+Password: 123456
+
+Resultado: 403 Forbidden
+
+🔧 Configuração Avançada no Postman
+1. Variáveis de Ambiente:
+javascript// Environment Variables
+base_url: http://localhost:8080
+cliente_user: cliente@test.com
+cliente_pass: 123456
+admin_user: admin@test.com
+admin_pass: admin
+2. Usar Variáveis na Authorization:
+
+Username: {{admin_user}}
+Password: {{admin_pass}}
+
+3. Scripts de Teste (opcional):
+javascript// Na aba "Tests" de qualquer endpoint
+pm.test("Status é 200", function () {
+    pm.response.to.have.status(200);
+});
+
+pm.test("Resposta contém dados", function () {
+    pm.expect(pm.response.json()).to.be.an('object');
+});
+
+✅ Vantagens do Basic Auth
+
+✅ Simplicidade: Não precisa gerenciar tokens
+✅ Sempre válido: Credenciais não expiram
+✅ Fácil de testar: Um usuário/senha para tudo
+✅ Sem complexidade: Não precisa fazer login primeiro
+
+⚠️ Desvantagens
+
+⚠️ Segurança: Credenciais em cada request
+⚠️ Performance: Validação a cada chamada
+⚠️ Produção: Menos seguro que JWT
+
+
+🚀 Fluxo de Teste Completo
+Passo 1: Configurar Collection
+
+Crie uma Collection no Postman
+Configure Basic Auth na Collection com:
+
+Username: cliente@test.com
+Password: 123456
+
+
+
+Passo 2: Testar como CLIENTE
+
+Teste todos os endpoints permitidos para CLIENTE
+Tente acessar área ADMIN (deve dar 403)
+
+Passo 3: Trocar para ADMIN
+
+Mude a Authorization da Collection para:
+
+Username: admin@test.com
+Password: admin
+
+
+Teste endpoints de ADMIN
+
+Passo 4: Testar Registro
+
+Crie um endpoint sem Authorization
+Registre um novo usuário
+Use as credenciais do novo usuário
+
+
+🎉 Resumo
+Agora é muito mais simples! Basta:
+
+Configurar Basic Auth uma vez na Collection
+Usar sempre as mesmas credenciais
+Trocar usuário quando quiser testar diferentes permissões
+
+Não precisa mais de:
+
+❌ Fazer login primeiro
+❌ Copiar tokens
+❌ Headers Authorization manuais
+❌ Tokens expirando
+
+Tudo automático e simples! 🎯
